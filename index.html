@@ -400,7 +400,7 @@ input[type=text]{font:inherit;color:var(--ink);background:var(--bg);border:1px s
       mUrl=URL.createObjectURL(blob);$("mimg").src=mUrl;$("msave").href=mUrl;
       var can=false;try{can=!!(navigator.canShare&&navigator.canShare({files:[file]}))}catch(e){}
       $("msend").hidden=!can;
-      $("msend").onclick=function(){navigator.share({files:[file],text:"今日のパーソナルデイナンバーは"+cur.n+"「"+cur.info.k+"」 #数秘術 #パーソナルデイナンバー"}).catch(function(){})};
+      $("msend").onclick=function(){navigator.share({files:[file],text:"今日のパーソナルデイナンバーは"+cur.n+"「"+cur.info.k+"」 #数秘術 #パーソナルデイナンバー\nhttps://jianerzuozuomu3-png.github.io/hoshikazoe-daily/"}).catch(function(){})};
       $("modal").hidden=false;$("mclose").focus();
     }catch(e){}
     btn.disabled=false;
