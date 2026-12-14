@@ -185,6 +185,7 @@ input[type=text]{font:inherit;color:var(--ink);background:var(--bg);border:1px s
 
     <div class="tools">
       <button id="shareimg" type="button">画像で共有</button>
+      <button id="invite" type="button" class="ghost">友だちにすすめる</button>
       <button id="share" type="button" class="ghost">テキストをコピー</button>
       <button id="change" type="button" class="ghost">入力を変える</button>
     </div>
@@ -328,7 +329,7 @@ input[type=text]{font:inherit;color:var(--ink);background:var(--bg);border:1px s
     var tn=pday(b,tm);
     $("tomorrow").textContent="明日は「"+N[tn].k+"」（"+tn+"）の日です。";
     shareText="私のライフパスナンバーは"+lp+"。今日のパーソナルデイナンバーは"+n+"「"+info.k+"」でした。\n"+ch.n+"：「"+ch.s[n]+"」\n"+location.href;
-    $("setup").hidden=true;$("view").hidden=false;
+    $("setup").hidden=true;$("view").hidden=false;placeInst(true);
   }
 
   var mm=$("mm"),dd=$("dd");
@@ -348,7 +349,7 @@ input[type=text]{font:inherit;color:var(--ink);background:var(--bg);border:1px s
   };
   $("change").onclick=function(){
     var b=load();if(b){$("yy").value=b.y;mm.value=b.m;dd.value=b.d;$("nm").value=b.n||""}
-    $("view").hidden=true;$("setup").hidden=false;
+    $("view").hidden=true;$("setup").hidden=false;placeInst(false);
   };
   $("share").onclick=function(){
     var btn=$("share");
@@ -357,6 +358,21 @@ input[type=text]{font:inherit;color:var(--ink);background:var(--bg);border:1px s
       if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(shareText).then(done)}
       else{var t=document.createElement("textarea");t.value=shareText;document.body.appendChild(t);t.select();document.execCommand("copy");t.remove();done()}
     }catch(e){}
+  };
+
+  var APP_URL="https://jianerzuozuomu3-png.github.io/hoshikazoe-daily/";
+  $("invite").onclick=function(){
+    var btn=$("invite"),msg="誕生日でわかる、今日のパーソナルデイナンバー。毎日ひとことコメント付きで、無料で見られます ✨";
+    function done(){btn.textContent="URLをコピーしました";setTimeout(function(){btn.textContent="友だちにすすめる"},1800)}
+    function copy(){
+      var t=msg+"\n"+APP_URL;
+      try{
+        if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done)}
+        else{var a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();document.execCommand("copy");a.remove();done()}
+      }catch(e){}
+    }
+    if(navigator.share){navigator.share({title:"今日の数字｜ホシカゾエ",text:msg,url:APP_URL}).catch(function(e){if(!e||e.name!=="AbortError")copy()})}
+    else{copy()}
   };
 
   $("nm").oninput=function(){var v=$("nm").value,t=toRomaji(v);$("conv").textContent=t===null?"漢字は使えません":(/[^\x00-\x7F]/.test(v)?"ローマ字: "+t:"")};
@@ -388,7 +404,8 @@ input[type=text]{font:inherit;color:var(--ink);background:var(--bg);border:1px s
     x.textAlign="left";x.fillStyle=cur.ch.h;x.font="700 32px "+SAN;x.fillText(cur.ch.n,bx+32,952);
     x.fillStyle="#f1ead8";x.font="500 34px "+SAN;
     lines.forEach(function(l,k){x.fillText(l,bx+32,1006+k*54)});
-    x.textAlign="center";x.fillStyle="#a9a6c9";x.font="500 28px "+SAN;x.fillText("あなたの数字も、無料で見てみよう",W/2,1305);
+    x.textAlign="center";x.fillStyle="#a9a6c9";x.font="500 28px "+SAN;x.fillText("あなたの数字も、無料で見てみよう",W/2,1292);
+    x.fillStyle="#e0bd68";x.font="500 26px "+SAN;x.fillText("jianerzuozuomu3-png.github.io/hoshikazoe-daily",W/2,1332);
     return new Promise(function(res){cv.toBlob(res,"image/png")});
   }
   var mUrl=null;
@@ -400,7 +417,7 @@ input[type=text]{font:inherit;color:var(--ink);background:var(--bg);border:1px s
       mUrl=URL.createObjectURL(blob);$("mimg").src=mUrl;$("msave").href=mUrl;
       var can=false;try{can=!!(navigator.canShare&&navigator.canShare({files:[file]}))}catch(e){}
       $("msend").hidden=!can;
-      $("msend").onclick=function(){navigator.share({files:[file],text:"今日のパーソナルデイナンバーは"+cur.n+"「"+cur.info.k+"\nhttps://jianerzuozuomu3-png.github.io/hoshikazoe-daily/\n#数秘術 #パーソナルデイナンバー"}).catch(function(){})};
+      $("msend").onclick=function(){navigator.share({files:[file],text:"今日のパーソナルデイナンバーは"+cur.n+"「"+cur.info.k+"」\nhttps://jianerzuozuomu3-png.github.io/hoshikazoe-daily/\n#数秘術 #パーソナルデイナンバー"}).catch(function(){})};
       $("modal").hidden=false;$("mclose").focus();
     }catch(e){}
     btn.disabled=false;
@@ -409,6 +426,11 @@ input[type=text]{font:inherit;color:var(--ink);background:var(--bg);border:1px s
   $("mclose").onclick=closeModal;
   $("modal").onclick=function(e){if(e.target===$("modal"))closeModal()};
   document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$("modal").hidden)closeModal()});
+  function placeInst(inView){
+    var el=$("inst"),m=document.querySelector("main");
+    if(inView){var t=document.querySelector("#view .tools");t.parentNode.insertBefore(el,t.nextSibling);el.style.marginTop=".9rem"}
+    else{m.insertBefore(el,document.querySelector(".note"));el.style.marginTop="1rem"}
+  }
   function refresh(){var b=load();if(b&&!$("view").hidden&&dkey()!==shownKey)show(b)}
   document.addEventListener("visibilitychange",function(){if(!document.hidden)refresh()});
   window.addEventListener("pageshow",refresh);
